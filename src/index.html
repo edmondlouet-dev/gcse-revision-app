@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GCSE Revision Schedule</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Exam-eve countdown banner (shown by JS when applicable) -->
+  <div id="countdown-banner" class="countdown-banner hidden" role="alert" aria-live="polite"></div>
+
+  <div class="app">
+
+    <!-- ── Header ──────────────────────────────────────────────── -->
+    <header class="app-header">
+      <div class="header-left">
+        <h1 class="app-title">
+          <span class="title-main">Revision</span>
+          <span class="title-sub">Schedule</span>
+        </h1>
+      </div>
+
+      <div class="header-center">
+        <div class="progress-ring-wrap" id="progress-ring-wrap" title="Season progress">
+          <svg class="progress-ring" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+            <circle class="progress-ring-bg" cx="22" cy="22" r="18" />
+            <circle class="progress-ring-fill" cx="22" cy="22" r="18" id="ring-fill" />
+          </svg>
+          <span class="progress-ring-label" id="ring-label">0%</span>
+        </div>
+        <span class="header-stat" id="days-to-first-exam"></span>
+      </div>
+
+      <div class="header-right">
+        <label class="toggle-wrap" title="Toggle week view (W)">
+          <input type="checkbox" id="week-view-toggle" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-label">This week</span>
+        </label>
+        <button class="btn-icon" id="shortcuts-btn" title="Keyboard shortcuts (?)">?</button>
+      </div>
+    </header>
+
+    <div class="app-body">
+
+      <!-- ── Sidebar ─────────────────────────────────────────── -->
+      <aside class="sidebar" id="sidebar" aria-label="Revision tools">
+        <div class="sidebar-handle" id="sidebar-handle" role="button" aria-label="Close sidebar" tabindex="0"></div>
+
+        <!-- Search -->
+        <div class="sidebar-section">
+          <input
+            type="search"
+            class="search-input"
+            id="search-input"
+            placeholder="Search sessions…"
+            aria-label="Search sessions by subject or topic"
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- Subject Legend / Filter -->
+        <div class="sidebar-section">
+          <h2 class="sidebar-label">Subjects</h2>
+          <ul class="subject-legend" id="subject-legend" aria-label="Subject filter"></ul>
+        </div>
+
+        <!-- Session Log Form -->
+        <div class="sidebar-section">
+          <h2 class="sidebar-label">Log a Session</h2>
+          <form class="log-form" id="log-form" novalidate>
+            <select class="log-field" id="log-subject" required aria-label="Subject">
+              <option value="" disabled selected>Subject…</option>
+            </select>
+            <input
+              type="text"
+              class="log-field"
+              id="log-topic"
+              placeholder="Topic"
+              required
+              aria-label="Topic"
+              autocomplete="off"
+            />
+            <input
+              type="number"
+              class="log-field"
+              id="log-duration"
+              placeholder="Duration (min)"
+              min="5"
+              max="240"
+              required
+              aria-label="Duration in minutes"
+            />
+            <textarea
+              class="log-field log-notes-field"
+              id="log-notes"
+              placeholder="Notes (optional)"
+              rows="2"
+              aria-label="Optional notes"
+            ></textarea>
+            <button type="submit" class="btn-primary">Log Session</button>
+          </form>
+        </div>
+
+        <!-- Recent Logs -->
+        <div class="sidebar-section">
+          <div class="sidebar-label-row">
+            <h2 class="sidebar-label">Recent Logs</h2>
+            <button class="btn-link" id="export-csv-btn" title="Export all logs as CSV">Export CSV</button>
+          </div>
+          <ul class="log-list" id="log-list" aria-label="Logged sessions"></ul>
+        </div>
+
+        <!-- Exam Countdown -->
+        <div class="sidebar-section">
+          <h2 class="sidebar-label">Exam Countdown</h2>
+          <ul class="exam-list" id="exam-list" aria-label="Upcoming exams"></ul>
+        </div>
+      </aside>
+
+      <!-- Backdrop for mobile sidebar -->
+      <div class="sidebar-backdrop hidden" id="sidebar-backdrop" aria-hidden="true"></div>
+
+      <!-- ── Main Content ──────────────────────────────────────── -->
+      <main class="main-content" id="main-content">
+
+        <!-- Phase Tabs -->
+        <nav class="phase-tabs" id="phase-tabs" role="tablist" aria-label="Phase filter"></nav>
+
+        <!-- Calendar -->
+        <div class="calendar-wrap" id="calendar-wrap">
+          <div class="calendar" id="calendar" role="grid" aria-label="Revision calendar">
+            <div class="calendar-header" role="row">
+              <div class="week-label-cell" aria-hidden="true"></div>
+              <div class="day-header" role="columnheader">Mon</div>
+              <div class="day-header" role="columnheader">Tue</div>
+              <div class="day-header" role="columnheader">Wed</div>
+              <div class="day-header" role="columnheader">Thu</div>
+              <div class="day-header" role="columnheader">Fri</div>
+              <div class="day-header" role="columnheader">Sat</div>
+              <div class="day-header" role="columnheader">Sun</div>
+            </div>
+            <div class="calendar-body" id="calendar-body"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Panel -->
+  <div class="shortcuts-overlay hidden" id="shortcuts-overlay" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+    <div class="shortcuts-panel">
+      <div class="shortcuts-header">
+        <h2 class="shortcuts-title">Keyboard Shortcuts</h2>
+        <button class="btn-icon shortcuts-close" id="shortcuts-close" aria-label="Close shortcuts panel">×</button>
+      </div>
+      <dl class="shortcuts-list">
+        <dt><kbd>?</kbd></dt>         <dd>Toggle this panel</dd>
+        <dt><kbd>P</kbd></dt>         <dd>Previous phase</dd>
+        <dt><kbd>N</kbd></dt>         <dd>Next phase</dd>
+        <dt><kbd>L</kbd></dt>         <dd>Focus log input</dd>
+        <dt><kbd>W</kbd></dt>         <dd>Toggle week view</dd>
+        <dt><kbd>Ctrl</kbd> <kbd>Z</kbd></dt> <dd>Undo last drag</dd>
+        <dt><kbd>Esc</kbd></dt>       <dd>Close panel / clear filter</dd>
+      </dl>
+    </div>
+  </div>
+
+  <!-- Mobile FAB to open sidebar -->
+  <button class="mobile-fab" id="mobile-fab" aria-label="Open revision tools" aria-expanded="false">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <rect x="2" y="5" width="16" height="2" rx="1" fill="currentColor"/>
+      <rect x="2" y="9" width="16" height="2" rx="1" fill="currentColor"/>
+      <rect x="2" y="13" width="16" height="2" rx="1" fill="currentColor"/>
+    </svg>
+  </button>
+
+  <script src="script.js"></script>
+</body>
+</html>
