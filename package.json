@@ -1,0 +1,12 @@
+{
+  "name": "gcse-revision-app",
+  "version": "1.0.0",
+  "description": "GCSE revision schedule — dark-themed calendar with drag-and-drop session blocks",
+  "scripts": {
+    "dev": "npx live-server src --port=3000 --open=/index.html --no-browser=false",
+    "start": "npx live-server src --port=3000"
+  },
+  "devDependencies": {
+    "live-server": "^1.2.2"
+  }
+}
